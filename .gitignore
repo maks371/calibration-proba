@@ -1,0 +1,31 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+
+# Distribution / packaging
+build/
+dist/
+
+# Test / tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Local benchmark datasets
+experiments/calibration_benchmark/data/**
+!experiments/calibration_benchmark/data/**/
+!experiments/calibration_benchmark/data/**/README.md
+*.parquet
+*.csv
