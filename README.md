@@ -52,13 +52,13 @@ reliability.savefig("reliability.png", dpi=180)
 
 | Fitted calibration mapping | Reliability diagram |
 | --- | --- |
-| [![Fitted calibration mapping](examples/binary_mapping_isotonic_linear.png)](examples/binary_mapping_isotonic_linear.png) | [![Reliability diagram](examples/binary_reliability.png)](examples/binary_reliability.png) |
+| [![Fitted calibration mapping](https://raw.githubusercontent.com/maks371/calibration-proba/main/examples/binary_mapping_isotonic_linear.png)](https://raw.githubusercontent.com/maks371/calibration-proba/main/examples/binary_mapping_isotonic_linear.png) | [![Reliability diagram](https://raw.githubusercontent.com/maks371/calibration-proba/main/examples/binary_reliability.png)](https://raw.githubusercontent.com/maks371/calibration-proba/main/examples/binary_reliability.png) |
 
 ## Benchmark on Adult with CatBoost
 
 ECE before calibration was **0.0098**. The table shows changes on the test
 set relative to the uncalibrated predictions. Both isotonic methods use
-`max_bins=None`. See the [full benchmark report](experiments/calibration_benchmark/results.md#adult).
+`max_bins=None`. See the [full benchmark report](https://github.com/maks371/calibration-proba/blob/main/experiments/calibration_benchmark/results.md#adult).
 
 | Method | Δ ECE | Δ ECE (%) | Δ ROC AUC |
 | --- | ---: | ---: | ---: |
