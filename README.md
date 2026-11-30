@@ -13,6 +13,8 @@ Calibrate predicted probabilities for binary and multiclass classifiers with
   - `sigmoid`
   - `isotonic_linear`
 
+[How the calibration methods work](https://github.com/maks371/calibration-proba/blob/main/docs/methods.md)
+
 ## Installation
 
 ```bash

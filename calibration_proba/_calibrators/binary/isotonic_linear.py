@@ -10,7 +10,12 @@ from scipy.optimize import LinearConstraint, linprog, minimize
 
 from ...base import BaseCalibrator, check_verbose, to_1d_array
 from ._common import _check_pair, _store_score_range
-from .isotonic import _isotonic_blocks, _sort_and_aggregate, _validate_bins
+from .isotonic import (
+    _isotonic_block_summary,
+    _isotonic_blocks,
+    _sort_and_aggregate,
+    _validate_bins,
+)
 
 
 _MIN_SEGMENT_SLOPE = 1e-8
@@ -116,7 +121,7 @@ class IsotonicLinearCalibrator(BaseCalibrator):
         )
 
         # bins = blocks of the isotonic fit (monotone by construction)
-        block_values, _, spans, _ = _isotonic_blocks(
+        block_values, _, spans, n_blocks = _isotonic_blocks(
             data, self.max_bins, self.merge_rule, self.bins,
         )
         block_starts = np.r_[0, np.cumsum(spans[:-1])]
@@ -124,7 +129,10 @@ class IsotonicLinearCalibrator(BaseCalibrator):
         block_starts = block_starts[level_changes]
         group_lo = data.unique_scores[block_starts]
         right_bound = data.unique_scores[-1]
-        self._log(2, f"isotonic fit produced {block_starts.size} bins")
+        self._log(
+            2,
+            _isotonic_block_summary(n_blocks, block_starts.size, self.max_bins, self.bins),
+        )
 
         # aggregate the raw observations per block to weight the segments
         block_counts = np.add.reduceat(data.counts, block_starts)

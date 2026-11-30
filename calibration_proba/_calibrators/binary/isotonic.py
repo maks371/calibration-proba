@@ -121,7 +121,8 @@ class IsotonicCalibrator(BaseCalibrator):
         self._log(
             2,
             f"fitting on {scores.size} samples, score range "
-            f"[{data.unique_scores[0]:.4g}, {data.unique_scores[-1]:.4g}]",
+            f"[{data.unique_scores[0]:.4g}, {data.unique_scores[-1]:.4g}], "
+            f"{data.unique_scores.size} unique scores",
         )
 
         block_values, _, spans, n_blocks = _isotonic_blocks(
@@ -129,14 +130,8 @@ class IsotonicCalibrator(BaseCalibrator):
         )
         self._log(
             2,
-            f"{data.unique_scores.size} unique scores, {n_blocks} PAV blocks",
+            _isotonic_block_summary(n_blocks, block_values.size, self.max_bins, self.bins),
         )
-        if n_blocks > block_values.size:
-            self._log(
-                2,
-                f"merged down to {block_values.size} blocks "
-                f"(max_bins={self.max_bins})",
-            )
         x_thresholds = data.unique_scores.astype(float)
         y_thresholds = np.repeat(block_values, spans)
         _store_score_range(self, scores, targets, data.order)
@@ -176,6 +171,18 @@ def _isotonic_blocks(data: _ScoreAggregates, max_blocks, merge_rule, bins=None):
             values, weights, spans, max_blocks, merge_rule
         )
     return values, weights, spans, n_blocks
+
+
+def _isotonic_block_summary(pav_blocks, fitted_blocks, max_bins, bins):
+    if bins is not None:
+        status = "max_bins skipped because custom bins were provided"
+    elif max_bins is None:
+        status = "max_bins not set"
+    elif pav_blocks > max_bins:
+        status = f"max_bins={max_bins} applied"
+    else:
+        status = f"max_bins={max_bins} not needed"
+    return f"blocks after PAV: {pav_blocks} -> {fitted_blocks} fitted ({status})"
 
 
 def _pool_violator_blocks(values, weights):

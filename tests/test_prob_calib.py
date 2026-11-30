@@ -392,6 +392,7 @@ def test_verbose_1_prints_milestones(capsys):
     assert "[ProbCalib] fit: task='binary', method='isotonic_linear'" in out
     assert "fitted in" in out
     assert "[IsotonicLinearCalibrator] fitted" in out
+    assert "blocks after PAV" not in out
     assert "solver" not in out  # level-2 detail stays hidden
 
 
@@ -404,9 +405,33 @@ def test_verbose_2_prints_details(capsys):
 
     out = capsys.readouterr().out
     assert "score range" in out
-    assert "isotonic fit produced" in out
+    assert "blocks after PAV" in out
     assert "solver:" in out
     assert "segment gaps" in out
+
+
+@pytest.mark.parametrize("method", ["isotonic", "isotonic_linear"])
+@pytest.mark.parametrize(
+    "max_bins, bins, expected",
+    [
+        (2, None, "4 -> 2 fitted (max_bins=2 applied)"),
+        (4, None, "4 -> 4 fitted (max_bins=4 not needed)"),
+        (10, None, "4 -> 4 fitted (max_bins=10 not needed)"),
+        (None, None, "4 -> 4 fitted (max_bins not set)"),
+        (2, [0.0, 0.2, 0.5, 1.0],
+         "3 -> 3 fitted (max_bins skipped because custom bins were provided)"),
+    ],
+)
+def test_verbose_2_reports_isotonic_block_counts(capsys, method, max_bins, bins, expected):
+    scores = np.repeat([0.15, 0.25, 0.35, 0.65, 0.85], 8)
+    targets = (np.arange(8) < np.array([1, 4, 2, 5, 7])[:, None]).ravel()
+
+    ProbCalib(method=method, verbose=2, max_bins=max_bins, bins=bins).fit(scores, targets)
+
+    lines = capsys.readouterr().out.splitlines()
+    reports = [line for line in lines if "blocks after PAV" in line]
+    assert len(reports) == 1
+    assert reports[0].endswith(f"blocks after PAV: {expected}")
 
 
 def test_verbose_multiclass_pooled(capsys):
